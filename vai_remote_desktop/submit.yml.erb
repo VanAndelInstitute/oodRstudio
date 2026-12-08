@@ -1,3 +1,4 @@
+# /etc/ood/config/apps/bc_desktop/submit/submit.yml.erb
 <%
     raw = sh_partition.to_s.strip
     partition = "dev"
@@ -15,22 +16,15 @@
     end
 %>
 
-batch_connect:
-  template: "basic"
-
+---
 script:
-  job_name: remote_desktop_ondemand
-  native: [
-            "-c", "<%= sh_cpus.blank?  ? 1 : sh_cpus.to_i %>",
-            <%- if not sh_gpus.blank? -%>
-                "-G", "<%= sh_gpus.to_i %>",
-            <%- end -%>
-            <%- if not sh_mem.blank? -%>
-                "--mem", "<%= sh_mem.to_i %>G",
-            <%- end -%>
-            <%- if nodelist.present? -%>
-                "-w", "<%= nodelist %>"
-            <%- end -%>
-          ]
+  native:
+    - "-n"
+    - "<%= bc_num_slots.blank? ? 1 : bc_num_slots.to_i %>"
+  <%- if nodelist.present? -%>
+    - "-w"
+    - "<%= nodelist %>"
+  <%- end -%>
   queue_name: <%= partition %>
+  job_name: "desktop_ondemand"
 
